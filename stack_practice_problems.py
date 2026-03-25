@@ -1,68 +1,91 @@
-class Stack:
+class SpecialStack:
     """
-    Stack implementation using Python list.
-    Used here for Next Greater Element problem.
+    Stack supporting O(1) getMin operation.
+
+    Uses two stacks:
+    - main stack → stores all elements
+    - min stack → tracks minimum elements
     """
 
     def __init__(self) -> None:
-        self.items = []
+        self.stack = []
+        self.min_stack = []
 
     def is_empty(self) -> bool:
-        return len(self.items) == 0
+        return len(self.stack) == 0
 
-    def push(self, item) -> None:
-        self.items.append(item)
+    def push(self, value: int) -> None:
+        """
+        Push element and update min stack.
+
+        Time Complexity: O(1)
+        """
+        self.stack.append(value)
+
+        # Push to min stack if it's the new minimum
+        if not self.min_stack or value <= self.min_stack[-1]:
+            self.min_stack.append(value)
+
+        print(f"Pushed: {value}")
 
     def pop(self):
+        """
+        Pop element and update min stack if needed.
+
+        Time Complexity: O(1)
+        """
         if self.is_empty():
+            print("Stack Underflow")
             return None
-        return self.items.pop()
+
+        value = self.stack.pop()
+
+        # Sync with min stack
+        if value == self.min_stack[-1]:
+            self.min_stack.pop()
+
+        print(f"Popped: {value}")
+        return value
 
     def peek(self):
+        """
+        Return top element.
+
+        Time Complexity: O(1)
+        """
         if self.is_empty():
             return None
-        return self.items[-1]
+        return self.stack[-1]
 
+    def get_min(self):
+        """
+        Return minimum element in O(1).
 
-def next_greater_elements(arr: list[int]) -> list[int]:
-    """
-    Find Next Greater Element (NGE) for each element in array.
-
-    NGE = first greater element to the right
-    If none → -1
-
-    Time Complexity: O(n)
-    Space Complexity: O(n)
-    """
-    stack = Stack()
-    result = [-1] * len(arr)
-
-    # Traverse from right to left
-    for i in range(len(arr) - 1, -1, -1):
-
-        # Remove elements smaller or equal
-        while not stack.is_empty() and stack.peek() <= arr[i]:
-            stack.pop()
-
-        # Assign result
-        result[i] = stack.peek() if not stack.is_empty() else -1
-
-        # Push current element
-        stack.push(arr[i])
-
-    return result
+        Time Complexity: O(1)
+        """
+        if not self.min_stack:
+            return None
+        return self.min_stack[-1]
 
 
 def main() -> None:
     """
-    Demonstrates Next Greater Element problem.
+    Demonstrates Special Stack operations.
     """
-    arr = [4, 5, 2, 10, 8]
+    stack = SpecialStack()
 
-    result = next_greater_elements(arr)
+    stack.push(10)
+    stack.push(5)
+    stack.push(20)
+    stack.push(3)
 
-    print(f"Input: {arr}")
-    print(f"Next Greater Elements: {result}")
+    print(f"Current Min: {stack.get_min()}")  # 3
+
+    stack.pop()
+    print(f"Current Min after pop: {stack.get_min()}")  # 5
+
+    stack.pop()
+    print(f"Current Min after pop: {stack.get_min()}")  # 5
 
 
 if __name__ == "__main__":
