@@ -14,68 +14,65 @@ class Stack:
 
     def pop(self):
         if self.is_empty():
-            return None
+            raise ValueError("Invalid postfix expression: insufficient operands")
         return self.items.pop()
 
-    def peek(self):
-        if self.is_empty():
-            return None
-        return self.items[-1]
 
-
-def is_balanced(expression: str) -> bool:
+def evaluate_postfix(expression: str) -> float:
     """
-    Check if parentheses are balanced using stack.
+    Evaluate a postfix expression using stack.
 
-    Supports: (), {}, []
+    Supports operators: +, -, *, /
+
+    Example: "23*54*+9-" -> ((2*3)+(5*4))-9
 
     Time Complexity: O(n)
     Space Complexity: O(n)
     """
     stack = Stack()
 
-    # Mapping closing brackets to opening brackets
-    matching_pairs = {
-        ')': '(',
-        '}': '{',
-        ']': '['
-    }
-
     for char in expression:
-        # If opening bracket, push to stack
-        if char in matching_pairs.values():
-            stack.push(char)
+        # If operand, push as integer
+        if char.isdigit():
+            stack.push(int(char))
 
-        # If closing bracket
-        elif char in matching_pairs:
-            if stack.is_empty():
-                return False
+        # If operator, pop two operands
+        else:
+            operand2 = stack.pop()
+            operand1 = stack.pop()
 
-            top = stack.pop()
+            if char == '+':
+                result = operand1 + operand2
+            elif char == '-':
+                result = operand1 - operand2
+            elif char == '*':
+                result = operand1 * operand2
+            elif char == '/':
+                result = operand1 / operand2
+            else:
+                raise ValueError(f"Unsupported operator: {char}")
 
-            # Check if matching
-            if top != matching_pairs[char]:
-                return False
+            stack.push(result)
 
-    # If stack is empty → balanced
-    return stack.is_empty()
+    if len(stack.items) != 1:
+        raise ValueError("Invalid postfix expression")
+
+    return stack.pop()
 
 
 def main() -> None:
     """
-    Demonstrates balanced parentheses validation.
+    Demonstrates postfix expression evaluation.
     """
     expressions = [
-        "{[()]}",
-        "{[(])}",
-        "((()))",
-        "({[)]}",
-        ""
+        "23*54*+9-",   # (2*3 + 5*4) - 9 = 17
+        "82/3-",       # (8/2) - 3 = 1
+        "56+7*"        # (5+6)*7 = 77
     ]
 
     for exp in expressions:
-        result = is_balanced(exp)
-        print(f"{exp} -> {'Balanced' if result else 'Not Balanced'}")
+        result = evaluate_postfix(exp)
+        print(f"{exp} -> {result}")
 
 
 if __name__ == "__main__":
