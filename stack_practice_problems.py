@@ -3,16 +3,16 @@ class Stack:
     Stack implementation using Python list.
 
     Follows LIFO (Last In First Out) principle.
-    Provides basic stack operations: push and pop.
+    Supports push, pop, and peek operations.
     """
 
     def __init__(self) -> None:
-        # Internal container to store stack elements
+        # Internal container for stack elements
         self.items = []
 
     def push(self, item) -> None:
         """
-        Add an element to the top of the stack.
+        Push an element onto the stack.
 
         Time Complexity: O(1)
         """
@@ -23,7 +23,7 @@ class Stack:
         """
         Remove and return the top element of the stack.
 
-        Handles underflow condition if stack is empty.
+        Handles underflow condition.
 
         Time Complexity: O(1)
         """
@@ -31,30 +31,42 @@ class Stack:
             print("Stack Underflow. Cannot pop from empty stack.")
             return None
 
-        popped = self.items.pop()
-        print(f"Popped: {popped}")
-        return popped
+        return self.items.pop()
+
+    def peek(self):
+        """
+        Return the top element without removing it.
+
+        Handles empty stack safely.
+
+        Time Complexity: O(1)
+        """
+        if not self.items:
+            print("Stack is empty. No top element.")
+            return None
+
+        return self.items[-1]
 
 
 def main() -> None:
     """
-    Entry point for testing stack operations.
-    Demonstrates push and pop behavior including edge case.
+    Entry point to demonstrate stack operations including peek.
     """
     stack = Stack()
 
-    # Push elements onto stack
     stack.push(10)
     stack.push(20)
     stack.push(30)
 
-    # Pop elements from stack
-    stack.pop()
-    stack.pop()
-    stack.pop()
+    print(f"Top element (peek): {stack.peek()}")  # Should be 30
 
-    # Edge case: popping from empty stack
     stack.pop()
+    print(f"Top element after pop: {stack.peek()}")  # Should be 20
+
+    # Edge case
+    stack.pop()
+    stack.pop()
+    print(f"Peek on empty stack: {stack.peek()}")
 
 
 if __name__ == "__main__":
