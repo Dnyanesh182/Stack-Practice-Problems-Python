@@ -1,6 +1,7 @@
 class Stack:
     """
     Stack implementation using Python list.
+    Used here for Next Greater Element problem.
     """
 
     def __init__(self) -> None:
@@ -23,75 +24,45 @@ class Stack:
         return self.items[-1]
 
 
-def precedence(operator: str) -> int:
+def next_greater_elements(arr: list[int]) -> list[int]:
     """
-    Return precedence of operators.
-    """
-    if operator in ('+', '-'):
-        return 1
-    if operator in ('*', '/'):
-        return 2
-    return 0
+    Find Next Greater Element (NGE) for each element in array.
 
-
-def infix_to_postfix(expression: str) -> str:
-    """
-    Convert infix expression to postfix using stack.
-
-    Supports operators: +, -, *, /
-    Handles parentheses.
+    NGE = first greater element to the right
+    If none → -1
 
     Time Complexity: O(n)
     Space Complexity: O(n)
     """
     stack = Stack()
-    output = []
+    result = [-1] * len(arr)
 
-    for char in expression:
-        # If operand → add to output
-        if char.isalnum():
-            output.append(char)
+    # Traverse from right to left
+    for i in range(len(arr) - 1, -1, -1):
 
-        # If opening bracket → push
-        elif char == '(':
-            stack.push(char)
+        # Remove elements smaller or equal
+        while not stack.is_empty() and stack.peek() <= arr[i]:
+            stack.pop()
 
-        # If closing bracket → pop until '('
-        elif char == ')':
-            while not stack.is_empty() and stack.peek() != '(':
-                output.append(stack.pop())
-            stack.pop()  # remove '('
+        # Assign result
+        result[i] = stack.peek() if not stack.is_empty() else -1
 
-        # If operator
-        else:
-            while (
-                not stack.is_empty() and
-                precedence(stack.peek()) >= precedence(char)
-            ):
-                output.append(stack.pop())
-            stack.push(char)
+        # Push current element
+        stack.push(arr[i])
 
-    # Pop remaining operators
-    while not stack.is_empty():
-        output.append(stack.pop())
-
-    return "".join(output)
+    return result
 
 
 def main() -> None:
     """
-    Demonstrates infix to postfix conversion.
+    Demonstrates Next Greater Element problem.
     """
-    expressions = [
-        "A+B",
-        "A+B*C",
-        "(A+B)*C",
-        "A+B*(C-D)"
-    ]
+    arr = [4, 5, 2, 10, 8]
 
-    for exp in expressions:
-        result = infix_to_postfix(exp)
-        print(f"{exp} -> {result}")
+    result = next_greater_elements(arr)
+
+    print(f"Input: {arr}")
+    print(f"Next Greater Elements: {result}")
 
 
 if __name__ == "__main__":
