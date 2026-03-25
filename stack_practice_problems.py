@@ -14,64 +14,83 @@ class Stack:
 
     def pop(self):
         if self.is_empty():
-            raise ValueError("Invalid postfix expression: insufficient operands")
+            return None
         return self.items.pop()
 
+    def peek(self):
+        if self.is_empty():
+            return None
+        return self.items[-1]
 
-def evaluate_postfix(expression: str) -> float:
+
+def precedence(operator: str) -> int:
     """
-    Evaluate a postfix expression using stack.
+    Return precedence of operators.
+    """
+    if operator in ('+', '-'):
+        return 1
+    if operator in ('*', '/'):
+        return 2
+    return 0
+
+
+def infix_to_postfix(expression: str) -> str:
+    """
+    Convert infix expression to postfix using stack.
 
     Supports operators: +, -, *, /
-
-    Example: "23*54*+9-" -> ((2*3)+(5*4))-9
+    Handles parentheses.
 
     Time Complexity: O(n)
     Space Complexity: O(n)
     """
     stack = Stack()
+    output = []
 
     for char in expression:
-        # If operand, push as integer
-        if char.isdigit():
-            stack.push(int(char))
+        # If operand → add to output
+        if char.isalnum():
+            output.append(char)
 
-        # If operator, pop two operands
+        # If opening bracket → push
+        elif char == '(':
+            stack.push(char)
+
+        # If closing bracket → pop until '('
+        elif char == ')':
+            while not stack.is_empty() and stack.peek() != '(':
+                output.append(stack.pop())
+            stack.pop()  # remove '('
+
+        # If operator
         else:
-            operand2 = stack.pop()
-            operand1 = stack.pop()
+            while (
+                not stack.is_empty() and
+                precedence(stack.peek()) >= precedence(char)
+            ):
+                output.append(stack.pop())
+            stack.push(char)
 
-            if char == '+':
-                result = operand1 + operand2
-            elif char == '-':
-                result = operand1 - operand2
-            elif char == '*':
-                result = operand1 * operand2
-            elif char == '/':
-                result = operand1 / operand2
-            else:
-                raise ValueError(f"Unsupported operator: {char}")
+    # Pop remaining operators
+    while not stack.is_empty():
+        output.append(stack.pop())
 
-            stack.push(result)
-
-    if len(stack.items) != 1:
-        raise ValueError("Invalid postfix expression")
-
-    return stack.pop()
+    return "".join(output)
 
 
 def main() -> None:
     """
-    Demonstrates postfix expression evaluation.
+    Demonstrates infix to postfix conversion.
     """
     expressions = [
-        "23*54*+9-",   # (2*3 + 5*4) - 9 = 17
-        "82/3-",       # (8/2) - 3 = 1
-        "56+7*"        # (5+6)*7 = 77
+        "A+B",
+        "A+B*C",
+        "(A+B)*C",
+        "A+B*(C-D)"
     ]
 
     for exp in expressions:
-        result = evaluate_postfix(exp)
+        result = infix_to_postfix(exp)
         print(f"{exp} -> {result}")
 
 
