@@ -2,8 +2,8 @@ class Stack:
     """
     Stack implementation using Python list.
 
-    Provides push, pop, peek, and is_empty operations.
-    Handles underflow conditions safely.
+    Provides push, pop, peek, is_empty, and size operations.
+    Ensures clean and maintainable design.
     """
 
     def __init__(self) -> None:
@@ -18,6 +18,14 @@ class Stack:
         """
         return len(self.items) == 0
 
+    def size(self) -> int:
+        """
+        Return the number of elements in the stack.
+
+        Time Complexity: O(1)
+        """
+        return len(self.items)
+
     def push(self, item) -> None:
         """
         Push an element onto the stack.
@@ -31,7 +39,7 @@ class Stack:
         """
         Remove and return the top element of the stack.
 
-        Uses is_empty() to handle underflow.
+        Handles underflow using is_empty().
 
         Time Complexity: O(1)
         """
@@ -45,8 +53,6 @@ class Stack:
         """
         Return the top element without removing it.
 
-        Uses is_empty() for safety.
-
         Time Complexity: O(1)
         """
         if self.is_empty():
@@ -58,25 +64,25 @@ class Stack:
 
 def main() -> None:
     """
-    Demonstrates stack operations with proper empty checks.
+    Demonstrates stack size functionality.
     """
     stack = Stack()
 
-    print(f"Is stack empty? {stack.is_empty()}")
+    print(f"Initial size: {stack.size()}")
 
     stack.push(10)
     stack.push(20)
+    stack.push(30)
 
-    print(f"Top element: {stack.peek()}")
+    print(f"Size after pushes: {stack.size()}")
+
+    stack.pop()
+    print(f"Size after one pop: {stack.size()}")
 
     stack.pop()
     stack.pop()
 
-    # Underflow cases
-    stack.pop()
-    stack.peek()
-
-    print(f"Is stack empty? {stack.is_empty()}")
+    print(f"Final size: {stack.size()}")
 
 
 if __name__ == "__main__":
